@@ -1,41 +1,27 @@
-# AnimeVerse — Complete Front-End Project
+# AnimeVerse World — Renovated
 
-## Open it
-1. Extract this ZIP.
-2. Open the `AnimeVerse-Complete` folder in Visual Studio Code.
-3. Open `index.html`.
-4. Right-click the page and choose **Open with Live Server** (or double-click `index.html`).
+This renovation keeps the original AnimeVerse World identity and upgrades its discovery experience.
 
-Keep these names exactly as they are:
-- `index.html`
-- `style.css`
-- `script.js`
-- `assets/mascot-mark.svg`
+## Included
+- Modern responsive purple/blue design
+- Live anime search and popular-title catalog through the public Jikan API
+- Anime posters, title details, synopsis, and genre filtering
+- Browser-local watchlist
+- Official external provider links (Crunchyroll, Netflix, Hulu)
+- Local preferences for language, preferred audio/subtitles, autoplay, auto-next, intro/outro preferences
+- Privacy and casting guidance
 
-## Included in this build
-- Responsive dark cinematic purple-and-blue design for desktop, tablet, and phone
-- Original AnimeVerse cat-inspired emblem (vector placeholder emblem; replace with your approved final mascot artwork when supplied as a file)
-- Anime discovery sample catalogue, search, genre filters, detail dialogs
-- Local watchlist saved in the browser
-- Website language selector with browser-language suggestion and English, Spanish, Japanese, French, Portuguese, German, Korean, Hindi, Arabic, and Simplified Chinese interface translations for key navigation/hero labels
-- Separate preferred audio and subtitle selections (Japanese/English where offered by a provider)
-- Autoplay, Auto Next, Auto Skip Intro, Auto Skip Outro switches; all default OFF and saved locally
-- Casting information for Google Cast, AirPlay, Roku, and screen mirroring
-- Privacy explanation and limited sponsor area with a no-gambling policy
-- Mobile navigation
+## Important playback limitation
+This is an anime discovery website, not a video hosting or streaming service. It does not contain episode files or embed unauthorized streams. The title detail panel offers an official Crunchyroll search link; availability, subscription, audio and subtitle tracks depend on each provider and region. The saved playback preferences are preferences only and do not control an external player.
 
-## Important: what is not connected yet
-This is a front-end website, not a licensed streaming service. It does not include anime video files, live streams, a live catalogue API, live release schedule, backend accounts, cloud watchlist sync, payment processing, Google Cast receiver, AirPlay player integration, or a Roku channel.
+## Data and artwork
+Anime metadata and poster artwork are loaded from the Jikan API, which provides MyAnimeList data. An internet connection is required. API availability and rate limits are controlled by Jikan. If the catalog cannot load, retry later.
 
-The player and language preferences are interface foundations only. Real audio/subtitle tracks and playback controls need a compatible authorized video provider/player. Auto Next and intro/outro skipping need episode metadata/timestamps. Only stream or embed content you have permission to distribute; otherwise link to official services.
-
-GitHub Pages can host this static front-end, but it cannot by itself provide secure accounts, private databases, video encoding, or video streaming infrastructure.
-
-## Images
-Poster artwork is loaded from external image URLs for this demo and requires an internet connection. Some sample poster URLs may need replacement with verified artwork. Use artwork you own or are licensed to use. The hero background uses an external Unsplash image.
+## Run locally
+1. Extract the ZIP.
+2. Open the `AnimeVerse-World` folder in VS Code.
+3. Open `index.html` using Live Server, or publish the folder to GitHub Pages.
 
 ## Privacy
-This demo stores watchlist and preferences in browser localStorage on the current device/browser. Clearing browser site data will clear these saved settings. No account or server sync is implemented.
+The watchlist and preferences are stored in local browser storage. The site makes requests to Jikan to retrieve anime data and opens external provider sites when visitors choose to do so. No AnimeVerse account or backend is included.
 
-## Sponsors
-The sponsor section is a placeholder for clearly labeled small independent anime stores and action/RPG game sponsors. Do not place gambling ads, pop-unders, forced redirects, or ads during playback.
