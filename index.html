@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b18">
+  <title>AnimeVerse — Every world has a story</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="AnimeVerse home"><span class="brand-mark" aria-hidden="true">✦</span> Anime<span>Verse</span></a>
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <a class="active" href="#home">Home</a><a href="#browse">Browse</a><a href="#schedule">Schedule</a><a href="#watchlist">Watchlist</a><a href="#settings">Settings</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn" id="searchToggle" aria-label="Show search">⌕</button>
+      <button class="profile-btn" aria-label="Profile">AV</button>
+      <button class="menu-btn" id="menuToggle" aria-label="Open menu">☰</button>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-shade"></div>
+      <div class="hero-content">
+        <p class="eyebrow"><span class="live-dot"></span> A LITTLE MAGIC IN EVERY STORY</p>
+        <p class="hero-kicker">WELCOME TO ANIMEVERSE</p>
+        <h1>Every world<br>has a <em>story.</em></h1>
+        <p class="hero-copy">Wander into new adventures, find stories that stay with you, and make a little room for wonder.</p>
+        <div class="hero-buttons">
+          <a class="button primary" href="#browse">Discover anime <span>→</span></a>
+          <a class="button ghost" href="#worlds">Explore the feeling</a>
+        </div>
+        <div class="hero-meta"><span>✦ Curated discoveries</span><span>•</span><span>Made for anime fans</span></div>
+      </div>
+      <div class="hero-tag">✦ TAKE THE SCENIC ROUTE</div>
+    </section>
+
+    <section class="welcome-strip" id="worlds"><div class="welcome-symbol">❋</div><div><p class="eyebrow">A PLACE TO FEEL THE STORY</p><h2>Not just a list of shows.<br><span>A doorway to other worlds.</span></h2></div><p class="welcome-copy">From quiet moments beneath a summer sky to journeys across fantastic lands, find the kind of anime world you want to visit today.</p></section>
+
+    <section class="search-panel" id="searchPanel">
+      <label for="searchInput">Where shall we wander today?</label>
+      <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="Search anime titles..." autocomplete="off"><button id="clearSearch" aria-label="Clear search">×</button></div>
+      <div class="filter-row" id="genreFilters">
+        <button class="chip selected" data-genre="All">All stories</button>
+        <button class="chip" data-genre="Action">Action</button>
+        <button class="chip" data-genre="Adventure">Adventure</button>
+        <button class="chip" data-genre="Fantasy">Fantasy</button>
+        <button class="chip" data-genre="Drama">Drama</button>
+        <button class="chip" data-genre="Sci-Fi">Sci-Fi</button>
+      </div>
+    </section>
+
+    <section class="content-section" id="browse">
+      <div class="section-heading"><div><p class="eyebrow">A FEW WORLDS TO BEGIN WITH</p><h2>Stories to fall into</h2></div><span class="section-note">Starter collection</span></div>
+      <div class="anime-grid" id="animeGrid"></div>
+      <p class="empty-state" id="emptyState" hidden>No anime matched your search. Try another title or genre.</p>
+    </section>
+
+    <section class="quote-banner"><div class="quote-mark">“</div><p>Sometimes the best journeys begin<br>with a story you didn't expect to love.</p><span>YOUR NEXT FAVORITE IS OUT THERE</span></section>
+
+    <section class="schedule-section" id="schedule">
+      <div class="section-heading"><div><p class="eyebrow">DON'T MISS A MOMENT</p><h2>Release schedule</h2></div><span class="section-note">Sample schedule</span></div>
+      <div class="schedule-list">
+        <article class="schedule-item"><span class="day">MON</span><div><strong>New episode spotlight</strong><p>Check back for the latest releases.</p></div><span class="schedule-time">Coming soon</span></article>
+        <article class="schedule-item"><span class="day">WED</span><div><strong>Midweek watch</strong><p>Build your weekly anime queue.</p></div><span class="schedule-time">Coming soon</span></article>
+        <article class="schedule-item"><span class="day">SAT</span><div><strong>Weekend discoveries</strong><p>Find something new to watch.</p></div><span class="schedule-time">Coming soon</span></article>
+      </div>
+    </section>
+
+    <section class="settings-section" id="settings">
+      <div class="section-heading"><div><p class="eyebrow">MAKE EVERY WATCH YOURS</p><h2>Playback preferences</h2></div><span class="section-note">Saved on this device</span></div>
+      <p class="settings-intro">Choose how AnimeVerse should behave when a compatible video player is connected. These preferences are saved on this device; automatic playback controls will take effect once streaming is integrated.</p>
+      <div class="settings-list">
+        <label class="setting-row" for="autoplayToggle"><span><strong>Autoplay</strong><small>Automatically start playback when you open an episode</small></span><input type="checkbox" id="autoplayToggle"></label>
+        <label class="setting-row" for="autoNextToggle"><span><strong>Auto Next</strong><small>Automatically play the next episode when the current one ends</small></span><input type="checkbox" id="autoNextToggle"></label>
+        <label class="setting-row" for="skipIntroToggle"><span><strong>Auto Skip Intro</strong><small>Skip the opening when reliable intro timestamps are available</small></span><input type="checkbox" id="skipIntroToggle"></label>
+        <label class="setting-row" for="skipOutroToggle"><span><strong>Auto Skip Outro</strong><small>Skip the ending when reliable outro timestamps are available</small></span><input type="checkbox" id="skipOutroToggle"></label>
+      </div>
+      <p class="settings-status" id="settingsStatus" role="status" aria-live="polite">All playback preferences are OFF by default.</p>
+    </section>
+
+    <section class="watchlist-section" id="watchlist">
+      <div class="section-heading"><div><p class="eyebrow">KEEP THE STORIES CLOSE</p><h2>Your watchlist</h2></div><span class="section-note">Saved on this device</span></div>
+      <div class="watchlist-box" id="watchlistBox"><span class="watchlist-icon">☆</span><div><strong>Your list is waiting</strong><p>Tap the bookmark on any anime card to save it here.</p></div></div>
+    </section>
+  </main>
+
+  <footer><a class="brand" href="#"><span class="brand-mark" aria-hidden="true">✦</span> Anime<span>Verse</span></a><p>Every anime has a world. Every world has a story. Come discover yours.</p><span>© <span id="year"></span> AnimeVerse</span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="script.js"></script>
+</body>
+</html>
