@@ -1,115 +1,113 @@
-const API = "https://api.jikan.moe/v4";
-const catalogue = document.querySelector("#catalogue");
-const searchInput = document.querySelector("#search");
-const filters = document.querySelector("#filters");
-const listCount = document.querySelector("#listCount");
-const watchlistPanel = document.querySelector("#watchlistPanel");
-const resultCount = document.querySelector("#resultCount");
-const sourceStatus = document.querySelector("#sourceStatus");
-const loadMoreButton = document.querySelector("#loadMore");
-const dialog = document.querySelector("#detailsDialog");
-const detailsContent = document.querySelector("#detailsContent");
-let genre = "All", page = 1, query = "", loading = false, hasNext = false;
-let shows = [];
-let watchlist = safeRead("avw-watchlist", []);
-function safeRead(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } }
-function saveList() { localStorage.setItem("avw-watchlist", JSON.stringify(watchlist)); }
-function escapeHTML(value="") { return String(value).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
-function notify(message) { const toast=document.querySelector("#toast"); toast.textContent=message; toast.hidden=false; clearTimeout(notify.timer); notify.timer=setTimeout(()=>toast.hidden=true,2400); }
-function getGenres(item) { return (item.genres||[]).map(g=>g.name); }
-function genreMatches(item, wanted) {
-  if (wanted==="All") return true;
-  const names=getGenres(item).join(" ").toLowerCase();
-  const map={"Sci-Fi":"sci-fi","Slice of Life":"slice of life"};
-  return names.includes((map[wanted]||wanted).toLowerCase());
-}
-function card(item) {
-  const title=item.title_english || item.title || "Untitled";
-  const image=item.images?.jpg?.large_image_url || item.images?.jpg?.image_url || "";
-  const tags=getGenres(item).slice(0,2).join(" · ") || "Anime";
-  const saved=watchlist.some(x=>x.mal_id===item.mal_id);
-  return `<article class="anime-card">
-    <img class="poster" src="${escapeHTML(image)}" alt="${escapeHTML(title)} poster" loading="lazy" onerror="this.style.visibility='hidden'">
-    <div class="card-info"><h3 title="${escapeHTML(title)}">${escapeHTML(title)}</h3>
-    <p>${escapeHTML(tags)} · ${item.year || "Year unknown"}</p>
-    <div class="card-actions"><button data-detail="${item.mal_id}">Details</button><button data-save="${item.mal_id}">${saved?"♥ Saved":"♡ Add to list"}</button></div></div></article>`;
-}
-function render() {
-  const filtered=shows.filter(item=>genreMatches(item,genre));
-  catalogue.innerHTML=filtered.map(card).join("") || `<p class="empty-list">No anime matched. Try another genre or search.</p>`;
-  resultCount.textContent=`${filtered.length} titles shown`;
-  listCount.textContent=watchlist.length;
-  renderWatchlist();
-}
-function renderWatchlist() {
-  if(!watchlist.length){watchlistPanel.innerHTML='<p class="empty-list">Your list is waiting for its first adventure. Choose “Add to list” on any anime.</p>';return;}
-  watchlistPanel.innerHTML=watchlist.map(item=>`<div class="watch-item"><img src="${escapeHTML(item.image||"")}" alt="" loading="lazy"><div><b>${escapeHTML(item.title)}</b><button data-remove="${item.mal_id}">Remove from list</button></div></div>`).join("");
-}
-async function loadAnime(reset=false) {
-  if(loading)return;
-  loading=true; loadMoreButton.disabled=true; loadMoreButton.textContent="Loading…";
-  if(reset){page=1;shows=[];catalogue.innerHTML='<div class="loading-card">Finding anime for you…</div>';}
-  const params=new URLSearchParams({page:String(page),limit:"24",order_by:"popularity",sort:"asc",sfw:"true"});
-  if(query)params.set("q",query);
-  try {
-    const response=await fetch(`${API}/anime?${params}`);
-    if(!response.ok)throw new Error(`Anime catalog returned ${response.status}`);
-    const data=await response.json();
-    const incoming=data.data||[];
-    shows=reset?incoming:[...shows,...incoming];
-    hasNext=Boolean(data.pagination?.has_next_page);
-    sourceStatus.textContent="Anime information and poster artwork: MyAnimeList via Jikan";
-    render();
-    loadMoreButton.hidden=!hasNext;
-    page++;
-  } catch(error) {
-    sourceStatus.textContent="Could not connect to the live catalog";
-    catalogue.innerHTML=`<div class="empty-list"><b>Anime catalog couldn't load.</b><br>Check your internet connection and try again. The watchlist saved on this device is still available.</div>`;
-    loadMoreButton.hidden=true;
-  } finally { loading=false; loadMoreButton.disabled=false; loadMoreButton.textContent="Load more anime"; }
-}
-let searchTimer;
-searchInput.addEventListener("input",()=>{
-  clearTimeout(searchTimer);query=searchInput.value.trim();
-  searchTimer=setTimeout(()=>loadAnime(true),450);
-});
-filters.addEventListener("click",event=>{
-  const button=event.target.closest("[data-genre]");if(!button)return;
-  genre=button.dataset.genre;filters.querySelectorAll(".chip").forEach(x=>x.classList.toggle("active",x===button));render();
-});
-loadMoreButton.addEventListener("click",()=>loadAnime(false));
-catalogue.addEventListener("click",event=>{
-  const saveButton=event.target.closest("[data-save]"),detailButton=event.target.closest("[data-detail]");
-  if(saveButton){
-    const item=shows.find(x=>String(x.mal_id)===saveButton.dataset.save);if(!item)return;
-    const index=watchlist.findIndex(x=>x.mal_id===item.mal_id);
-    if(index>=0){watchlist.splice(index,1);notify("Removed from your list");}
-    else{watchlist.push({mal_id:item.mal_id,title:item.title_english||item.title,image:item.images?.jpg?.image_url||""});notify("Added to your watchlist");}
-    saveList();render();return;
-  }
-  if(detailButton){
-    const item=shows.find(x=>String(x.mal_id)===detailButton.dataset.detail);if(!item)return;
-    const title=item.title_english||item.title;
-    const description=item.synopsis||"No synopsis is available for this title yet.";
-    const searchUrl=`https://www.crunchyroll.com/search?q=${encodeURIComponent(title)}`;
-    detailsContent.innerHTML=`<div class="detail-layout"><img src="${escapeHTML(item.images?.jpg?.large_image_url||"")}" alt=""><div><p class="eyebrow">ANIME DETAILS</p><h2>${escapeHTML(title)}</h2><p>${escapeHTML([item.year,item.type,item.episodes?`${item.episodes} episodes`:null].filter(Boolean).join(" · "))}</p><p>${escapeHTML(description.slice(0,900))}</p><p><b>Dub & Sub:</b> Check the official provider for audio and subtitle tracks available in your region.</p><div class="detail-actions"><a href="${searchUrl}" target="_blank" rel="noopener noreferrer">Find on Crunchyroll ↗</a><a href="${escapeHTML(item.url||"https://myanimelist.net/anime/")}" target="_blank" rel="noopener noreferrer">More information ↗</a></div></div></div>`;
-    dialog.showModal();
-  }
-});
-watchlistPanel.addEventListener("click",event=>{
-  const button=event.target.closest("[data-remove]");if(!button)return;
-  watchlist=watchlist.filter(x=>String(x.mal_id)!==button.dataset.remove);saveList();render();notify("Removed from your list");
-});
-document.querySelector("#closeDetails").addEventListener("click",()=>dialog.close());
-dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
-const preferenceIds=["language","audio","subtitles"];
-preferenceIds.forEach(id=>{
-  const element=document.getElementById(id),key=`avw-${id}`;
-  const saved=localStorage.getItem(key);if(saved&&[...element.options].some(o=>o.value===saved))element.value=saved;
-  element.addEventListener("change",()=>localStorage.setItem(key,element.value));
-});
-document.querySelectorAll("[data-setting]").forEach(element=>{
-  const key=`avw-${element.dataset.setting}`;element.checked=localStorage.getItem(key)==="true";
-  element.addEventListener("change",()=>localStorage.setItem(key,String(element.checked)));
-});
-loadAnime(true);
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090817">
+  <meta name="description" content="AnimeVerse World — discover anime, save your favorites, and find official places to watch.">
+  <title>AnimeVerse World — A universe of anime</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#home" aria-label="AnimeVerse World home"><span class="brand-mark">✦</span><span>AnimeVerse <b>World</b></span></a>
+  <nav class="main-nav" aria-label="Main navigation">
+    <a href="#home">Home</a><a href="#discover">Discover</a><a href="#schedule">Season</a><a href="#streaming">Where to watch</a>
+  </nav>
+  <a class="list-link" href="#watchlist">♡ My List <span id="listCount">0</span></a>
+</header>
+
+<main id="home">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow">YOUR NEXT ADVENTURE STARTS HERE</p>
+      <h1>A universe of anime.<br><span>A world of stories.</span></h1>
+      <p class="intro">Explore real anime, discover new favorites, and keep your watchlist close. Simple, calm, and made for fans.</p>
+      <div class="hero-actions"><a class="primary" href="#discover">Explore anime <span>→</span></a><a class="secondary-link" href="#watchlist">Open my list</a></div>
+      <div class="hero-note"><span class="live-dot"></span> Browse freely · No account required</div>
+    </div>
+    <div class="hero-art" role="img" aria-label="Moonlit fantasy landscape with glowing stars">
+      <div class="moon"></div><div class="mountain m1"></div><div class="mountain m2"></div>
+      <span class="spark s1">✦</span><span class="spark s2">✧</span><span class="spark s3">✦</span>
+      <div class="art-caption">FIND YOUR<br><b>NEW WORLD</b></div>
+    </div>
+  </section>
+
+  <section class="section" id="discover">
+    <div class="section-head">
+      <div><p class="eyebrow">THE LIBRARY</p><h2>Find your next favorite</h2><p class="section-sub">Search real anime titles and explore by genre.</p></div>
+      <label class="search-wrap"><span>⌕</span><input id="search" type="search" placeholder="Search anime..." aria-label="Search anime"></label>
+    </div>
+    <div class="filters" id="filters" aria-label="Filter by genre">
+      <button class="chip active" data-genre="All">All</button>
+      <button class="chip" data-genre="Action">Action</button><button class="chip" data-genre="Adventure">Adventure</button>
+      <button class="chip" data-genre="Fantasy">Fantasy</button><button class="chip" data-genre="Drama">Drama</button>
+      <button class="chip" data-genre="Comedy">Comedy</button><button class="chip" data-genre="Romance">Romance</button>
+      <button class="chip" data-genre="Sci-Fi">Sci-Fi</button><button class="chip" data-genre="Mystery">Mystery</button>
+      <button class="chip" data-genre="Horror">Horror</button><button class="chip" data-genre="Sports">Sports</button>
+      <button class="chip" data-genre="Slice of Life">Slice of Life</button>
+    </div>
+    <div class="results-line"><span id="resultCount">Loading anime…</span><span id="sourceStatus">Anime information loads from Jikan</span></div>
+    <div class="catalogue" id="catalogue" aria-live="polite">
+      <div class="loading-card">Opening the anime universe…</div>
+    </div>
+    <div class="load-more-wrap"><button class="outline" id="loadMore" hidden>Load more anime</button></div>
+  </section>
+
+  <section class="section split-section" id="watchlist">
+    <div><p class="eyebrow">YOUR PERSONAL COLLECTION</p><h2>My Watchlist <span class="heart">♡</span></h2><p class="section-sub">Save titles in this browser. No account needed.</p></div>
+    <div class="watchlist-panel" id="watchlistPanel"><p class="empty-list">Your list is waiting for its first adventure. Choose “Add to list” on any anime.</p></div>
+  </section>
+
+  <section class="section season-section" id="schedule">
+    <div><p class="eyebrow">WHAT'S NEW</p><h2>This season</h2><p class="section-sub">Explore currently listed seasonal anime. Release dates and availability can vary by region.</p></div>
+    <div class="season-actions"><a class="outline-link" href="https://myanimelist.net/anime/season" target="_blank" rel="noopener noreferrer">See full seasonal lineup ↗</a></div>
+  </section>
+
+  <section class="section streaming-section" id="streaming">
+    <div><p class="eyebrow">OFFICIAL WATCH OPTIONS</p><h2>Where to watch</h2><p class="section-sub">AnimeVerse helps you discover titles. Watch through official services that have rights in your region.</p></div>
+    <div class="provider-grid">
+      <a class="provider-card" href="https://www.crunchyroll.com/" target="_blank" rel="noopener noreferrer"><span class="provider-icon">▶</span><span><b>Crunchyroll</b><small>Explore its official anime catalog</small></span><span class="arrow">↗</span></a>
+      <a class="provider-card" href="https://www.netflix.com/" target="_blank" rel="noopener noreferrer"><span class="provider-icon">N</span><span><b>Netflix</b><small>Check anime available in your region</small></span><span class="arrow">↗</span></a>
+      <a class="provider-card" href="https://www.hulu.com/" target="_blank" rel="noopener noreferrer"><span class="provider-icon">H</span><span><b>Hulu</b><small>Check its anime selection</small></span><span class="arrow">↗</span></a>
+    </div>
+    <p class="fine-print">Provider links open external services. AnimeVerse does not host episodes or bypass subscriptions, regional limits, or provider restrictions.</p>
+  </section>
+
+  <section class="section feature-grid">
+    <article><span class="feature-icon">☾</span><h3>Your screen, your way</h3><p>Use your device's supported AirPlay, Roku, or browser casting features. Availability depends on your device and streaming provider.</p></article>
+    <article><span class="feature-icon">文</span><h3>Dub & Sub choices</h3><p>Choose English or Japanese audio and available subtitles on the official player. Tracks vary by title and provider.</p></article>
+    <article><span class="feature-icon">♡</span><h3>Private by design</h3><p>Your watchlist and preferences stay in this browser's local storage. This demo has no account system or cloud sync.</p></article>
+  </section>
+
+  <section class="section preferences" id="settings">
+    <div><p class="eyebrow">MAKE IT YOURS</p><h2>Viewing preferences</h2><p class="section-sub">These settings are saved on this device. They do not control playback on external services.</p></div>
+    <div class="settings-grid">
+      <label>Website language <select id="language"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="fr">Français</option><option value="pt">Português</option><option value="ko">한국어</option></select></label>
+      <label>Preferred audio <select id="audio"><option value="ja">Japanese</option><option value="en">English</option></select></label>
+      <label>Preferred subtitles <select id="subtitles"><option value="en">English</option><option value="ja">Japanese</option><option value="off">Off</option></select></label>
+      <label class="toggle"><input type="checkbox" data-setting="autoplay"> Autoplay preference</label>
+      <label class="toggle"><input type="checkbox" data-setting="autoNext"> Auto-next preference</label>
+      <label class="toggle"><input type="checkbox" data-setting="skipIntro"> Skip intro preference</label>
+      <label class="toggle"><input type="checkbox" data-setting="skipOutro"> Skip outro preference</label>
+    </div>
+  </section>
+
+  <section class="section privacy" id="privacy">
+    <p class="eyebrow">A LITTLE TRANSPARENCY</p><h2>Your privacy matters</h2>
+    <ul><li>No account is required to browse.</li><li>Your watchlist and preferences are saved locally in your browser.</li><li>This static demo does not send your watchlist to an AnimeVerse server.</li><li>You can use a trusted VPN if you choose; AnimeVerse does not require one.</li></ul>
+  </section>
+
+  <section class="sponsor-section" id="sponsors"><p class="eyebrow">COMMUNITY PARTNERS</p><h2>Support the worlds you love</h2><p>Future sponsorships may feature independent anime shops, small stores, and action/RPG games. No gambling sponsors, forced redirects, or popunders.</p></section>
+</main>
+
+<footer><a class="brand" href="#home"><span class="brand-mark">✦</span><span>AnimeVerse <b>World</b></span></a><p>A universe of anime. A world of stories.</p><small>Fan discovery website · Artwork and anime information are provided by their respective sources.</small></footer>
+
+<dialog id="detailsDialog"><button class="close" id="closeDetails" aria-label="Close details">×</button><div id="detailsContent"></div></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script src="script.js"></script>
+</body>
+</html>
